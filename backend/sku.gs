@@ -26,6 +26,13 @@
 // Raw product text -> one SKU name. First match wins, so the dip combos come before the plain chips.
 var SKU_RULES = [
   [/mentioned in (the )?mail|^\W*$|^\W*\d+\s*g\W*$|^munchies and snacks|^biscuits and cakes|^millet snack/i, null],
+  // Stray cells that are not products (address fragments, "g", "#N/A", bare numbers).
+  [/^\W*(g|#n\/a|india|\d+)\W*$|delivery address|warehousing|hissa no|bhiwandi|worldinfocom|^- ?millet snack/i, null],
+  // Catalogue spellings used by the quick-commerce platforms for the same products.
+  [/^peri ragi chips/i, 'Peri Peri Ragi Chips'],
+  [/ragi chips desi masala/i, 'Desi Masala Ragi Chips'],
+  [/veggie chips bombay masala|bombay masala veggie/i, 'Bombay Masala Veggie Chips'],
+  [/beetroot chips masala mania|masala mania beetroot/i, 'Masala Mania Beetroot Chips'],
   [/bhakarwadi/i, 'Jowar Bhakarwadi'],
   [/munchies gift/i, 'Munchies Gift Pack'],
   [/gift|hamper/i, 'Gift Packs & Hampers'],
@@ -135,7 +142,10 @@ function skuData_() {
   var byOrder = {};
   for (var i = 1; i < oms.length; i++) {
     var k = String(oms[i][0]).trim();
-    if (k && !byOrder[k]) byOrder[k] = oms[i];
+    if (!k) continue;
+    var ck = k + '|' + normClient_(oms[i][4]);
+    if (!byOrder[ck]) byOrder[ck] = oms[i];
+    if (!byOrder[k]) byOrder[k] = oms[i];
   }
 
   // Pass 1: one entry per order with its warehouse and (when the address allows) city/state.
@@ -145,7 +155,7 @@ function skuData_() {
     var ref = String(a[0]).trim();
     var type = String(a[1]).replace(/\s+/g, ' ').trim();
     if (!ref || !CHANNEL_BY_TYPE[type.toLowerCase()]) continue;
-    var o = byOrder[ref];
+    var o = byOrder[ref + '|' + normClient_(a[5])] || byOrder[ref];
     if (!o) continue;
     var client = String(a[5]).replace(/\s+/g, ' ').trim();
     var address = String(o[8] || '').replace(/\s+/g, ' ').trim();
@@ -157,7 +167,7 @@ function skuData_() {
       var votes = (whGeo[wh] = whGeo[wh] || {}), vk = geo.city + '|' + geo.state;
       votes[vk] = (votes[vk] || 0) + 1;
     }
-    var date = parseDmy_(a[3]) || parseDmy_(a[2]);
+    var date = fixDate_(ref, parseDmy_(a[3]) || parseDmy_(a[2]));
     orders.push({ ref: ref, date: date, type: type, platform: platform, wh: wh, geo: geo, o: o });
   }
 

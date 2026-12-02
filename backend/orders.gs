@@ -43,9 +43,12 @@ function buildJoinedOrders_() {
   var byOrder = {};
   for (var i = 1; i < oms.length; i++) {
     var key = String(oms[i][0]).trim();
-    if (key && !byOrder[key]) {
+    if (key) {
       var address = oms[i][8];
-      byOrder[key] = { address: address, city: String(oms[i][15] || '').trim() || cityFromAddress_(address) };
+      var entry = { address: address, city: String(oms[i][15] || '').trim() || cityFromAddress_(address) };
+      var ck = key + '|' + normClient_(oms[i][4]);
+      if (!byOrder[ck]) byOrder[ck] = entry;
+      if (!byOrder[key]) byOrder[key] = entry;
     }
   }
 
@@ -57,12 +60,12 @@ function buildJoinedOrders_() {
     var type = String(a[1]).replace(/\s+/g, ' ').trim();
     var channel = CHANNEL_BY_TYPE[type.toLowerCase()];
     if (!channel) continue; // only GT Order and Market Place Order are used
-    var date = parseDmy_(a[3]) || parseDmy_(a[2]);
-    var join = byOrder[ref] || { address: '', city: '' };
+    var date = fixDate_(ref, parseDmy_(a[3]) || parseDmy_(a[2]));
+    var join = byOrder[ref + '|' + normClient_(a[5])] || byOrder[ref] || { address: '', city: '' };
     rows.push([
       ref,
       date,
-      date ? date.slice(0, 7) : '',
+      date ? date.slice(0, 7) : monthFromRef_(ref),
       String(a[4]).trim(),
       String(a[5]).trim(),
       toNumber_(a[6]),
@@ -87,6 +90,24 @@ function parseDmy_(s) {
   if (!m) return '';
   var y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
   return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+}
+
+// Client names compared loosely: case, spacing and punctuation ignored.
+function normClient_(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Order No looks like "Nov26-336" (month and year of the order). A typed date a year or more after it ("2027-11-12" on
+// Nov26-336) is a typo, so the year is taken from the Order No.
+var MONTHS_ = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+function monthFromRef_(ref) {
+  var m = /^([A-Za-z]{3})(\d{2})-/.exec(String(ref));
+  return m && MONTHS_[m[1].toLowerCase()] ? (2000 + +m[2]) + '-' + MONTHS_[m[1].toLowerCase()] : '';
+}
+function fixDate_(ref, iso) {
+  var rm = monthFromRef_(ref);
+  if (iso && rm && +iso.slice(0, 4) > +rm.slice(0, 4)) return rm.slice(0, 4) + iso.slice(4);
+  return iso;
 }
 
 function toNumber_(s) {

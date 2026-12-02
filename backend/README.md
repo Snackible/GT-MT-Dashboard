@@ -6,7 +6,7 @@ No Apps Script deployment or Google sign-in is needed, and the sheets are only e
 
 | Action | Source |
 |---|---|
-| `gtData`, `skuData` | New Sales Dashboard FY 26-27 new (`1JROgq…`): Active Orders + OMS/BD, GT Order and Market Place Order only |
+| `gtData`, `skuData` | Two sheets merged by Order No: **Sales Dashboard FY \| 26-27** (`1tn_pz…`, wins on overlap) and **New Sales Dashboard FY 26-27 new** (`1JROgq…`, adds only Order Nos the first lacks). Active Orders + OMS/BD, GT Order and Market Place Order only. The merge lives in `server/sales.js` (`mergePreferFirst`); a standalone Apps Script would read only one sheet |
 | `rtvData` | Reliance RTV Data (`14bE0t…`), Sheet1 |
 | `mtData`, `inboundData` | existing backend (`APPS_SCRIPT_URL`) |
 

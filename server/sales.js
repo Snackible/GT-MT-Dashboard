@@ -5,8 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
+// Two sales sheets feed the same tabs. SALES_PRIMARY wins: an Order No found there is taken from it only, and the
+// other sheet adds just the Order Nos the primary does not have, so nothing is counted twice.
+const SALES_PRIMARY = "1tn_pzuBoiPhjmCggTPL1edvEjTW4CHRAtx3yEQeRkrQ"; // Sales Dashboard FY | 26-27
+const SALES_SECONDARY = "1JROgqAImIyDHQOigpm9lc8lsW7t8T067YrakU8HExNg"; // New Sales Dashboard FY 26-27 new (also SALES_SHEET_ID in orders.gs)
 const SHEET_GIDS = {
-  "1JROgqAImIyDHQOigpm9lc8lsW7t8T067YrakU8HExNg": { "Active Orders": 930467071, "OMS/BD": 552472190 },
+  [SALES_PRIMARY]: { "Active Orders": 930467071, "OMS/BD": 552472190 },
+  [SALES_SECONDARY]: { "Active Orders": 930467071, "OMS/BD": 552472190 },
   "14bE0teEbA9U8ZaAQGA8Z2OKxD9bKFG3WbK2G6K8tOMM": { Sheet1: 0 },
 };
 const FILES = ["orders.gs", "sku.gs", "rtv.gs"];
@@ -40,7 +45,20 @@ async function loadTabs() {
       tabs[`${id}/${name}`] = parseCsv(await res.text());
     }
   }
+  // Merge the two sales sheets under the id the .gs files read (SALES_SECONDARY).
+  for (const name of ["Active Orders", "OMS/BD"]) {
+    const p = tabs[`${SALES_PRIMARY}/${name}`], q = tabs[`${SALES_SECONDARY}/${name}`];
+    tabs[`${SALES_SECONDARY}/${name}`] = mergePreferFirst(p, q);
+  }
   return tabs;
+}
+
+// First row is the header. Rows of `first` are all kept; rows of `second` are added only for Order Nos absent from `first`.
+export function mergePreferFirst(first, second) {
+  const key = (r) => String(r[0] || "").trim();
+  const seen = new Set(first.slice(1).map(key).filter(Boolean));
+  const extra = second.slice(1).filter((r) => key(r) && !seen.has(key(r)));
+  return [first[0], ...first.slice(1), ...extra];
 }
 
 function makeContext(tabs) {
