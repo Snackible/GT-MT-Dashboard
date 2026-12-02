@@ -3,7 +3,7 @@ import { fmtINR } from "../lib/format";
 import { downloadCsv } from "../lib/csv";
 
 const LEVELS = [["state", "State wise"], ["city", "City wise"], ["store", "Store wise"]];
-const BAR_COLORS = { state: "#22D3EE", city: "#A78BFA", store: "#F472B6" };
+const BAR_COLORS = { state: "#0F8B8D", city: "#6D4AFF", store: "#D6246E" };
 
 /**
  * Geography drill-down: State -> City -> Store (e.g. Mumbai with 4 stores).

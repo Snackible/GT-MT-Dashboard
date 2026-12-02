@@ -9,7 +9,7 @@ import GeoDrill from "../components/GeoDrill";
 import { daysSince, fmtDmy } from "../lib/dates";
 
 const FY_CHIPS = [["ALL", "All FYs"], ["FY25-26", "FY 25-26"], ["FY26-27", "FY 26-27"]];
-const fyColor = (month) => (month >= "2026-04" ? "#22D3EE" : "#A3E635");
+const fyColor = (month) => (month >= "2026-04" ? "#0F8B8D" : "#E8590C");
 const PAGE_SIZE = 20;
 
 const INITIAL_FILTERS = { fy: "ALL", state: "ALL", monthFrom: "ALL", monthTo: "ALL", dateFrom: "", dateTo: "" };
@@ -28,19 +28,19 @@ function TrendChart({ monthly }) {
       <svg viewBox="0 0 720 200" width="100%" height="200" preserveAspectRatio="none" style={{ overflow: "visible" }} onMouseLeave={hide}>
         <defs>
           <linearGradient id="gtArea" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#A3E635" stopOpacity=".5" />
-            <stop offset="1" stopColor="#A3E635" stopOpacity=".02" />
+            <stop offset="0" stopColor="#E8590C" stopOpacity=".5" />
+            <stop offset="1" stopColor="#E8590C" stopOpacity=".02" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3].map((g) => (
-          <line key={g} x1="0" y1={10 + g * (chartH / 3)} x2={svgW} y2={10 + g * (chartH / 3)} stroke="#1F2733" strokeWidth="1" />
+          <line key={g} x1="0" y1={10 + g * (chartH / 3)} x2={svgW} y2={10 + g * (chartH / 3)} stroke="#E3E4EE" strokeWidth="1" />
         ))}
         <path d={area} fill="url(#gtArea)" />
-        <path d={line} fill="none" stroke="#A3E635" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={line} fill="none" stroke="#E8590C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         {pts.map((p) => (
-          <circle key={p.m.month} cx={p.x} cy={p.y} r="4" fill={fyColor(p.m.month)} stroke="#0B0F14" strokeWidth="2" />
+          <circle key={p.m.month} cx={p.x} cy={p.y} r="4" fill={fyColor(p.m.month)} stroke="#FFFFFF" strokeWidth="2" />
         ))}
-        <g fill="#5C6573" fontSize="9" textAnchor="middle">
+        <g fill="#7B7894" fontSize="9" textAnchor="middle">
           {pts.map((p, i) =>
             monthly.length <= 8 || i % 2 === 0 ? (
               <g key={p.m.month}>
@@ -57,7 +57,7 @@ function TrendChart({ monthly }) {
             cy={p.y}
             r="14"
             fill="transparent"
-            onMouseMove={(e) => show(e, <TipBody label={monthLabel(p.m.month)} value={fmtINR(p.m.sales)} delta={pctChange(p.m.sales, p.prev) || { text: "first month", color: "#9AA4B2" }} suffix={p.prev > 0 ? " vs prior month" : ""} />)}
+            onMouseMove={(e) => show(e, <TipBody label={monthLabel(p.m.month)} value={fmtINR(p.m.sales)} delta={pctChange(p.m.sales, p.prev) || { text: "first month", color: "#5B5873" }} suffix={p.prev > 0 ? " vs prior month" : ""} />)}
           />
         ))}
       </svg>
@@ -98,7 +98,7 @@ function OrdersView({ rows, months, ord, setOrd, page, setPage, sort, setSort })
   const start = (cur - 1) * PAGE_SIZE;
   const update = (patch) => { setOrd({ ...ord, ...patch }); setPage(1); };
   const th = (col, label, right) => (
-    <th className="ord-th" style={{ textAlign: right ? "right" : "left", color: sort.col === col ? "#22D3EE" : undefined }}
+    <th className="ord-th" style={{ textAlign: right ? "right" : "left", color: sort.col === col ? "#0F8B8D" : undefined }}
       onClick={() => { setSort(sort.col === col ? { col, dir: sort.dir === "asc" ? "desc" : "asc" } : { col, dir: col === "sales" ? "desc" : "asc" }); setPage(1); }}>
       {label}{sort.col === col ? (sort.dir === "asc" ? " ↑" : " ↓") : " ↕"}
     </th>
@@ -127,15 +127,15 @@ function OrdersView({ rows, months, ord, setOrd, page, setPage, sort, setSort })
             </div>
           </Field>
           <div style={{ marginLeft: "auto", alignSelf: "flex-end" }}>
-            <button className="fchip" style={{ color: "#5C6573" }} onClick={() => { setOrd(INITIAL_ORD); setPage(1); }}>✕ Reset</button>
+            <button className="fchip" style={{ color: "#7B7894" }} onClick={() => { setOrd(INITIAL_ORD); setPage(1); }}>✕ Reset</button>
           </div>
         </div>
       </div>
 
       <div style={{ display: "flex", gap: 12, marginBottom: 14, alignItems: "center" }}>
         <div style={{ flex: 1, position: "relative" }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6573" strokeWidth="2" style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)" }} aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
-          <input className="text-input" style={{ paddingLeft: 34, background: "#11161F", borderRadius: 10 }} placeholder="Search by client name..." value={ord.search} onChange={(e) => update({ search: e.target.value })} />
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7B7894" strokeWidth="2" style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)" }} aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+          <input className="text-input" style={{ paddingLeft: 34, background: "#FFFFFF", borderRadius: 10 }} placeholder="Search by client name..." value={ord.search} onChange={(e) => update({ search: e.target.value })} />
         </div>
         <div className="muted-nowrap">Showing {total === 0 ? 0 : start + 1}–{Math.min(start + PAGE_SIZE, total)} of {total}</div>
       </div>
@@ -146,12 +146,12 @@ function OrdersView({ rows, months, ord, setOrd, page, setPage, sort, setSort })
           <tbody>
             {sorted.slice(start, start + PAGE_SIZE).map((r, i) => (
               <tr key={r[GT.ref] + ":" + (start + i)} className={i % 2 ? "alt" : ""}>
-                <td style={{ color: r[GT.fy] === "FY26-27" ? "#22D3EE" : "#A3E635", fontFamily: "monospace", fontSize: 12 }}>{r[GT.ref]}</td>
-                <td style={{ color: "#9AA4B2" }}>{r[GT.date] ? r[GT.date].split("-").reverse().join("/") : "—"}</td>
+                <td style={{ color: r[GT.fy] === "FY26-27" ? "#0F8B8D" : "#E8590C", fontFamily: "monospace", fontSize: 12 }}>{r[GT.ref]}</td>
+                <td style={{ color: "#5B5873" }}>{r[GT.date] ? r[GT.date].split("-").reverse().join("/") : "—"}</td>
                 <td className="ord-client">{r[GT.client]}</td>
-                <td style={{ color: "#9AA4B2" }}>{r[GT.poc] || "—"}</td>
+                <td style={{ color: "#5B5873" }}>{r[GT.poc] || "—"}</td>
                 <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
-                  {r[GT.sales] > 0 ? "₹" + Math.round(r[GT.sales]).toLocaleString("en-IN") : <span style={{ color: "#5C6573" }}>—</span>}
+                  {r[GT.sales] > 0 ? "₹" + Math.round(r[GT.sales]).toLocaleString("en-IN") : <span style={{ color: "#7B7894" }}>—</span>}
                 </td>
               </tr>
             ))}
@@ -168,8 +168,8 @@ function OrdersView({ rows, months, ord, setOrd, page, setPage, sort, setSort })
       </div>
 
       <div className="ord-legend">
-        <span><i style={{ background: "#A3E635" }} />FY 25-26</span>
-        <span><i style={{ background: "#22D3EE" }} />FY 26-27</span>
+        <span><i style={{ background: "#E8590C" }} />FY 25-26</span>
+        <span><i style={{ background: "#0F8B8D" }} />FY 26-27</span>
         <span style={{ marginLeft: "auto" }}>— = no sales value</span>
       </div>
     </div>
@@ -300,7 +300,7 @@ export default function GtView({ active, onLoading }) {
                 </div>
                 {d.monthly.length > 0 && <TrendChart monthly={d.monthly} />}
                 {d.monthly.length > 0 && (
-                  <div className="legend"><span><i style={{ background: "#A3E635" }} />FY 25-26</span><span><i style={{ background: "#22D3EE" }} />FY 26-27</span></div>
+                  <div className="legend"><span><i style={{ background: "#E8590C" }} />FY 25-26</span><span><i style={{ background: "#0F8B8D" }} />FY 26-27</span></div>
                 )}
               </div>
             </div>
@@ -315,7 +315,7 @@ export default function GtView({ active, onLoading }) {
                     <div key={c.name} className="skurow">
                       <span className="rank">{String(i + 1).padStart(2, "0")}</span>
                       <span className="skuname">{c.name}</span>
-                      <div className="skubar"><div style={{ width: `${Math.round((c.sales / maxClient) * 100)}%`, background: "linear-gradient(90deg,#22D3EE,#A78BFA)" }} /></div>
+                      <div className="skubar"><div style={{ width: `${Math.round((c.sales / maxClient) * 100)}%`, background: "linear-gradient(90deg,#0F8B8D,#6D4AFF)" }} /></div>
                       <span className="skuval">{fmtINR(c.sales)}</span>
                     </div>
                   ))}
@@ -325,7 +325,7 @@ export default function GtView({ active, onLoading }) {
                 <div className="card-head"><span className="card-title">Client Breakdown</span><span className="card-meta">repeat vs one-time</span></div>
                 {ready && (
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
-                    <div className="split-box"><div className="split-label">Repeat (2+)</div><div className="split-num" style={{ color: "#34D399" }}>{d.repeatClients}</div><div className="split-sub">{d.repeatPct}% of base</div></div>
+                    <div className="split-box"><div className="split-label">Repeat (2+)</div><div className="split-num" style={{ color: "#2B9348" }}>{d.repeatClients}</div><div className="split-sub">{d.repeatPct}% of base</div></div>
                     <div className="split-box"><div className="split-label">One-time</div><div className="split-num" style={{ color: "var(--text-1)" }}>{d.oneTime}</div><div className="split-sub">{100 - d.repeatPct}% of base</div></div>
                   </div>
                 )}

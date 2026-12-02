@@ -28,7 +28,7 @@ const PERIOD_OPTIONS = {
 };
 const STORE_MONTHS = PERIOD_OPTIONS.monthly.map((o) => o.value);
 const ZONE_ORDER = ["WEST", "NORTH", "EAST", "SOUTH"];
-const CAT_COLORS = ["#22D3EE", "#A78BFA", "#F472B6", "#A3E635", "#FBBF24", "#34D399", "#7C8390"];
+const CAT_COLORS = ["#0F8B8D", "#6D4AFF", "#D6246E", "#E8590C", "#F2A900", "#2B9348", "#8E8BA6"];
 
 const cap = (s) => s.charAt(0) + s.slice(1).toLowerCase();
 
@@ -74,7 +74,7 @@ function StoreList({ stores, allMonths }) {
         const step = months.length > 1 ? (W - pad * 2) / (months.length - 1) : 0;
         const pts = vals.map((v, i) => ({ x: pad + i * step, y: pad + (H - pad * 2) - (v / maxV) * (H - pad * 2), v, m: months[i], prev: vals[i - 1] || 0 }));
         const trend = vals[vals.length - 1] - (vals[vals.length - 2] || 0);
-        const trendCol = trend > 0 ? "#34D399" : trend < 0 ? "#F87171" : "#5C6573";
+        const trendCol = trend > 0 ? "#2B9348" : trend < 0 ? "#E5383B" : "#7B7894";
         const trendLabel = trend > 0 ? "↑ trending" : trend < 0 ? "↓ declining" : "→ flat";
         return (
           <div key={s.name + s.state} className="store-row">
@@ -87,7 +87,7 @@ function StoreList({ stores, allMonths }) {
                 <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ overflow: "visible", display: "block" }}>
                   <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={trendCol} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   {pts.map((p) => {
-                    const delta = pctChange(p.v, p.prev) || { text: "first month", color: "#9AA4B2" };
+                    const delta = pctChange(p.v, p.prev) || { text: "first month", color: "#5B5873" };
                     return (
                       <g key={p.m}>
                         <circle
@@ -299,9 +299,9 @@ export default function MtView({ onLoading }) {
             <div className="kpi-val num">{loading ? <Spinner size={22} /> : view ? fmtINR(view.sales) : "-"}</div>
             <div className="kpi-sub"><span className="delta up">+23.4%</span> vs prior period</div>
             <svg className="spark" viewBox="0 0 200 36" preserveAspectRatio="none">
-              <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#22D3EE" stopOpacity=".4" /><stop offset="1" stopColor="#22D3EE" stopOpacity="0" /></linearGradient></defs>
+              <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0F8B8D" stopOpacity=".4" /><stop offset="1" stopColor="#0F8B8D" stopOpacity="0" /></linearGradient></defs>
               <path d="M0,30 L20,28 L40,12 L60,18 L80,20 L100,16 L120,22 L140,28 L160,14 L180,10 L200,16 L200,36 L0,36 Z" fill="url(#g1)" />
-              <path d="M0,30 L20,28 L40,12 L60,18 L80,20 L100,16 L120,22 L140,28 L160,14 L180,10 L200,16" fill="none" stroke="#22D3EE" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M0,30 L20,28 L40,12 L60,18 L80,20 L100,16 L120,22 L140,28 L160,14 L180,10 L200,16" fill="none" stroke="#0F8B8D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
           <div className="card">
@@ -315,14 +315,14 @@ export default function MtView({ onLoading }) {
             <div className="kpi-val num">{view ? (view.stores > 0 ? "₹" + Math.round(view.sales / view.stores).toLocaleString("en-IN") : "—") : "-"}</div>
             <div className="kpi-sub"><span className="delta up">+4.1%</span> 3-mo trend</div>
             <svg className="spark" viewBox="0 0 200 36" preserveAspectRatio="none">
-              <path d="M0,26 L25,24 L50,22 L75,18 L100,20 L125,16 L150,18 L175,14 L200,12" fill="none" stroke="#A78BFA" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M0,26 L25,24 L50,22 L75,18 L100,20 L125,16 L150,18 L175,14 L200,12" fill="none" stroke="#6D4AFF" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </div>
           <div className="card">
             <div className="card-head"><span className="card-title">West Zone Share</span><span className="card-meta">concentration</span></div>
             <div className="kpi-val num">{view ? view.zonePct + "%" : "-"}</div>
             <div className="kpi-sub"><span className="delta dn">+3.1 pp</span> concentration risk</div>
-            <div className="bar-fill"><div style={{ width: "62%", background: "linear-gradient(90deg,#F472B6,#FBBF24)" }} /></div>
+            <div className="bar-fill"><div style={{ width: "62%", background: "linear-gradient(90deg,#D6246E,#F2A900)" }} /></div>
           </div>
         </div>
 
@@ -338,12 +338,12 @@ export default function MtView({ onLoading }) {
                 values={monthlySales}
                 min={Math.min(...monthlySales)}
                 max={Math.max(...monthlySales)}
-                color="#22D3EE"
+                color="#0F8B8D"
                 gradId="trendGrad"
                 heading={`${data.kpis.netSalesFormatted} across ${monthly.length} months`}
               />
             )}
-            <div className="legend"><span><i style={{ background: "#22D3EE" }} />Net sales</span></div>
+            <div className="legend"><span><i style={{ background: "#0F8B8D" }} />Net sales</span></div>
             <div style={{ marginTop: 24 }}>
               <div style={{ fontSize: 12, color: "var(--text-2)", marginBottom: 12, fontWeight: 500 }}>Sales by month</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -429,13 +429,13 @@ export default function MtView({ onLoading }) {
                 values={trendSeries}
                 min={Math.min(...trendSeries, 0)}
                 max={Math.max(...trendSeries, 1)}
-                color="#A78BFA"
+                color="#6D4AFF"
                 gradId="storeTrendGrad"
                 deltaSuffix=" vs prior month"
               />
             </>
           )}
-          <div className="legend"><span><i style={{ background: "#A78BFA" }} />Store sales, month on month</span></div>
+          <div className="legend"><span><i style={{ background: "#6D4AFF" }} />Store sales, month on month</span></div>
           <div style={{ fontSize: 11, color: "var(--text-2)", marginTop: 8 }}>
             Showing the top 10 stores by cumulative value — full store list requires a backend update.
           </div>
@@ -450,7 +450,7 @@ export default function MtView({ onLoading }) {
               {data?.categories?.map((c, i) => {
                 const col = CAT_COLORS[i] || "#555";
                 return (
-                  <div key={c.name} style={{ flex: Math.round(c.sales), background: col, color: ["#A3E635", "#FBBF24"].includes(col) ? "#000" : undefined }}>
+                  <div key={c.name} style={{ flex: Math.round(c.sales), background: col, color: ["#E8590C", "#F2A900"].includes(col) ? "#14122B" : undefined }}>
                     {parseFloat(c.pct) > 7 ? c.pct + "%" : ""}
                   </div>
                 );

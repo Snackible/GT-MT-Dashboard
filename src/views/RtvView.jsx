@@ -123,7 +123,7 @@ export default function RtvView({ active, onLoading }) {
                 {k.monthly.map(([m, v]) => (
                   <div key={m} className="hbar-row">
                     <span className="hbar-label">{monthLabel(m)}</span>
-                    <div className="hbar-track"><div style={{ width: `${(v / maxMonth) * 100}%`, background: "linear-gradient(90deg,#F87171,#FBBF24)" }} /></div>
+                    <div className="hbar-track"><div style={{ width: `${(v / maxMonth) * 100}%`, background: "linear-gradient(90deg,#E5383B,#F2A900)" }} /></div>
                     <span className="hbar-val">{fmtINR(v)}</span>
                   </div>
                 ))}
@@ -144,7 +144,7 @@ export default function RtvView({ active, onLoading }) {
                 ) : sorted.slice(start, start + PAGE_SIZE).map((r) => (
                   <tr key={r.reference + r.docDate}>
                     <td style={{ fontFamily: "monospace", fontSize: 12 }}>{r.reference}</td>
-                    <td style={{ color: "#9AA4B2" }}>{fmtDmy(r.docDate)}</td>
+                    <td style={{ color: "#5B5873" }}>{fmtDmy(r.docDate)}</td>
                     <td className="num">{fmtINR(r.amount || 0)}</td>
                     <td><span className={"rtv-status " + (r.status === "OVER_DUE" ? "due" : "ok")}>{statusLabel(r.status)}</span></td>
                   </tr>

@@ -24,7 +24,7 @@ export default function LineTrend({ months, values, color, gradId, min, max, hea
     <>
       <svg viewBox="0 -20 900 200" width="100%" height="200" preserveAspectRatio="none" style={{ overflow: "visible", display: "block" }}>
         {heading && (
-          <text x="0" y="-8" fontSize="12" fill="#F5F7FA" fontWeight="600">
+          <text x="0" y="-8" fontSize="12" fill="#14122B" fontWeight="600">
             {heading}
           </text>
         )}
@@ -36,8 +36,8 @@ export default function LineTrend({ months, values, color, gradId, min, max, hea
         </defs>
         {[min, (min + max) / 2, max].map((v, i) => (
           <g key={i}>
-            <line x1={PAD_L} x2={W - PAD_R} y1={yOf(v)} y2={yOf(v)} stroke="#1F2733" strokeWidth="1" />
-            <text x={PAD_L - 6} y={yOf(v) + 4} textAnchor="end" fontSize="10" fill="#5C6573">
+            <line x1={PAD_L} x2={W - PAD_R} y1={yOf(v)} y2={yOf(v)} stroke="#E3E4EE" strokeWidth="1" />
+            <text x={PAD_L - 6} y={yOf(v) + 4} textAnchor="end" fontSize="10" fill="#7B7894">
               {fmtAxis(v)}
             </text>
           </g>
@@ -55,14 +55,14 @@ export default function LineTrend({ months, values, color, gradId, min, max, hea
             cy={p.y}
             r="5"
             fill={color}
-            stroke="#0A0F1A"
+            stroke="#FFFFFF"
             strokeWidth="2"
             onMouseMove={(e) => show(e, <TipBody label={monthLabel(p.month)} value={fmtINR(p.v)} delta={pctChange(p.v, p.prev)} suffix={deltaSuffix} />)}
             onMouseLeave={hide}
           />
         ))}
         {pts.map((p) => (
-          <text key={p.month} x={p.x} y={H - 4} textAnchor="middle" fontSize="10" fill="#5C6573">
+          <text key={p.month} x={p.x} y={H - 4} textAnchor="middle" fontSize="10" fill="#7B7894">
             {monthShort(p.month)}
             {yearTag(p.month)}
           </text>

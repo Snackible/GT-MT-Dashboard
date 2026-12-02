@@ -6,7 +6,7 @@ import { byLocation, filterSkuRows, flatForCsv, fmtUnits, SKU, skuCityMatrix, sk
 import { Field, Kpi, LoadingBanner, MonthOptions } from "../components/ui";
 
 const LEVELS = [["state", "State"], ["city", "City"], ["wh", "Warehouse"]];
-const BAR = { state: "#22D3EE", city: "#A78BFA", wh: "#F472B6" };
+const BAR = { state: "#0F8B8D", city: "#6D4AFF", wh: "#D6246E" };
 const INITIAL = { platform: "ALL", sku: "ALL", state: "ALL", monthFrom: "ALL", monthTo: "ALL" };
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
@@ -164,7 +164,7 @@ export default function SkuView({ active, onLoading }) {
                         {level !== "wh" && <td />}
                         <td className="num" style={{ fontSize: 12 }}>{fmtUnits(u)}</td>
                         <td style={{ fontSize: 12, color: "var(--text-2)" }}>{pct(u, l.units)}% of {l.label}</td>
-                        <td><div className="geo-bar"><div style={{ width: `${pct(u, l.units)}%`, background: "#A3E635" }} /></div></td>
+                        <td><div className="geo-bar"><div style={{ width: `${pct(u, l.units)}%`, background: "#E8590C" }} /></div></td>
                       </tr>
                     ));
                     return out;
@@ -217,7 +217,7 @@ export default function SkuView({ active, onLoading }) {
                       const u = matrix.get(s, c), share = u / (matrix.cityTot.get(c) || 1);
                       return (
                         <td key={c} className="num" title={`${s} in ${c}: ${fmtUnits(u)} units (${Math.round(share * 100)}% of ${c})`}
-                          style={{ fontSize: 12, textAlign: "right", background: u ? `rgba(34,211,238,${Math.min(0.08 + share * 1.4, 0.85)})` : undefined, color: u ? "var(--text)" : "var(--text-2)" }}>
+                          style={{ fontSize: 12, textAlign: "right", background: u ? `rgba(15,139,141,${Math.min(0.08 + share * 1.4, 0.85)})` : undefined, color: u ? "var(--text)" : "var(--text-2)" }}>
                           {u ? fmtUnits(u) : "·"}
                         </td>
                       );

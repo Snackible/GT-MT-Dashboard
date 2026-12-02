@@ -1,7 +1,7 @@
 import { TipBody, useTip } from "./Tip";
 import { fmtINR } from "../lib/format";
 
-export const DONUT_COLORS = ["#22D3EE", "#A78BFA", "#F472B6", "#A3E635", "#FBBF24", "#34D399", "#7C8390"];
+export const DONUT_COLORS = ["#0F8B8D", "#6D4AFF", "#D6246E", "#E8590C", "#F2A900", "#2B9348", "#8E8BA6"];
 
 // Share-of-total donut. `items` is [{ name, value }]; everything past the top `topN` is grouped as "Others".
 export default function Donut({ items, topN = 6, format = fmtINR, centerLabel = "Total" }) {
@@ -26,17 +26,17 @@ export default function Donut({ items, topN = 6, format = fmtINR, centerLabel = 
   return (
     <div className="donut-wrap" onMouseLeave={hide}>
       <svg viewBox="0 0 42 42" className="donut-svg" role="img" aria-label="Sales share">
-        <circle cx="21" cy="21" r={R} fill="none" stroke="#161D29" strokeWidth="5" />
+        <circle cx="21" cy="21" r={R} fill="none" stroke="#ECEDF4" strokeWidth="5" />
         {arcs.map((a) => (
           <circle
             key={a.name}
             cx="21" cy="21" r={R} fill="none" stroke={a.color} strokeWidth="5"
             strokeDasharray={a.dash} strokeDashoffset={a.offset} transform="rotate(-90 21 21)"
-            onMouseMove={(e) => show(e, <TipBody label={a.name} value={format(a.value)} delta={{ text: a.pct.toFixed(1) + "% of total", color: "#9AA4B2" }} />)}
+            onMouseMove={(e) => show(e, <TipBody label={a.name} value={format(a.value)} delta={{ text: a.pct.toFixed(1) + "% of total", color: "#5B5873" }} />)}
           />
         ))}
-        <text x="21" y="20" textAnchor="middle" fontSize="3" fill="#5C6573">{centerLabel}</text>
-        <text x="21" y="25" textAnchor="middle" fontSize="4.2" fill="#F5F7FA" fontWeight="600">{format(total)}</text>
+        <text x="21" y="20" textAnchor="middle" fontSize="3" fill="#7B7894">{centerLabel}</text>
+        <text x="21" y="25" textAnchor="middle" fontSize="4.2" fill="#14122B" fontWeight="600">{format(total)}</text>
       </svg>
       <div className="donut-legend">
         {arcs.map((a) => (

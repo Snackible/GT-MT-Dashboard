@@ -23,5 +23,5 @@ export const monthLabel = (k) => {
 export const pctChange = (cur, prev) => {
   if (!(prev > 0)) return null;
   const p = ((cur - prev) / prev) * 100;
-  return { text: (p >= 0 ? "+" : "") + p.toFixed(1) + "%", color: p >= 0 ? "#34D399" : "#F87171" };
+  return { text: (p >= 0 ? "+" : "") + p.toFixed(1) + "%", color: p >= 0 ? "#2B9348" : "#E5383B" };
 };

@@ -4,8 +4,8 @@ import { monthLabel, monthShort } from "../lib/format";
 import { aggregateInbound, filterInbound, IB } from "../lib/inbound";
 import { LoadingBanner, MonthOptions } from "../components/ui";
 
-const FUNNEL_COLORS = { overdue: "#F87171", "no follow-up scheduled": "#FBBF24", converted: "#34D399", cold: "#9AA4B2", upcoming: "#22D3EE", "not set": "#5C6573" };
-const RCAT_COLORS = { "Catalogue shared": "#22D3EE", "Did not pick up": "#5C6573", "Not interested": "#F87171", "Busy / call later": "#FBBF24", "Number issue": "#A78BFA", Other: "#293345" };
+const FUNNEL_COLORS = { overdue: "#E5383B", "no follow-up scheduled": "#F2A900", converted: "#2B9348", cold: "#5B5873", upcoming: "#0F8B8D", "not set": "#7B7894" };
+const RCAT_COLORS = { "Catalogue shared": "#0F8B8D", "Did not pick up": "#7B7894", "Not interested": "#E5383B", "Busy / call later": "#F2A900", "Number issue": "#6D4AFF", Other: "#C9CADB" };
 const INITIAL = { monthFrom: "ALL", monthTo: "ALL", dateFrom: "", dateTo: "" };
 
 const PBar = ({ label, right, pct, color }) => (
@@ -39,7 +39,7 @@ function Remarks({ breakdown, raw }) {
   const total = breakdown.reduce((s, c) => s + c.count, 0);
   const max = Math.max(...breakdown.map((c) => c.count));
   const feed = (cat === "ALL" ? raw : raw.filter((r) => r.cat === cat)).slice(0, 20);
-  const pills = [{ key: "ALL", name: "All", col: "var(--text-2)", count: total }, ...breakdown.map((c) => ({ key: c.name, name: c.name, col: RCAT_COLORS[c.name] || "#293345", count: c.count }))];
+  const pills = [{ key: "ALL", name: "All", col: "var(--text-2)", count: total }, ...breakdown.map((c) => ({ key: c.name, name: c.name, col: RCAT_COLORS[c.name] || "#C9CADB", count: c.count }))];
   return (
     <div className="b2b-card">
       <div className="b2b-card-title">
@@ -48,9 +48,9 @@ function Remarks({ breakdown, raw }) {
       <div style={{ display: "flex", height: 24, borderRadius: 6, overflow: "hidden", marginBottom: 12 }}>
         {breakdown.map((c) => {
           const pct = ((c.count / total) * 100).toFixed(1);
-          const col = RCAT_COLORS[c.name] || "#293345";
+          const col = RCAT_COLORS[c.name] || "#C9CADB";
           return (
-            <div key={c.name} style={{ flex: c.count, background: col, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 600, color: col === "#FBBF24" || col === "#22D3EE" ? "#000" : "#fff", overflow: "hidden", padding: "0 4px", whiteSpace: "nowrap" }}>
+            <div key={c.name} style={{ flex: c.count, background: col, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 600, color: col === "#F2A900" || col === "#0F8B8D" ? "#14122B" : "#fff", overflow: "hidden", padding: "0 4px", whiteSpace: "nowrap" }}>
               {parseFloat(pct) > 8 ? `${c.name.split(" ")[0]} ${pct}%` : ""}
             </div>
           );
@@ -61,11 +61,11 @@ function Remarks({ breakdown, raw }) {
           <div key={c.name} className="pbar-row" style={{ marginBottom: 0 }}>
             <div className="pbar-head">
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <i style={{ width: 8, height: 8, background: RCAT_COLORS[c.name] || "#293345", borderRadius: 2, display: "inline-block", flexShrink: 0 }} />{c.name}
+                <i style={{ width: 8, height: 8, background: RCAT_COLORS[c.name] || "#C9CADB", borderRadius: 2, display: "inline-block", flexShrink: 0 }} />{c.name}
               </span>
               <span><strong>{c.count}</strong> <span style={{ color: "var(--text-2)" }}>{((c.count / total) * 100).toFixed(1)}%</span></span>
             </div>
-            <div className="pbar-track"><div className="pbar-fill" style={{ width: `${((c.count / max) * 100).toFixed(0)}%`, background: RCAT_COLORS[c.name] || "#293345" }} /></div>
+            <div className="pbar-track"><div className="pbar-fill" style={{ width: `${((c.count / max) * 100).toFixed(0)}%`, background: RCAT_COLORS[c.name] || "#C9CADB" }} /></div>
           </div>
         ))}
       </div>
@@ -125,10 +125,10 @@ export default function InboundView({ active, onLoading }) {
   const funnelTotal = agg.statusBreakdown.reduce((s, x) => s + x.count, 0) || 1;
   const srcTotal = agg.sourceBreakdown.reduce((a, s) => a + s.count, 0) || 1;
   const urgencyRows = [
-    { label: "90+ days overdue", val: u.overdue90, col: "#F87171" },
-    { label: "30-90 days overdue", val: u.overdue30, col: "#FBBF24" },
-    { label: "Under 30 days overdue", val: u.overdueUnder30, col: "#FBBF24" },
-    { label: "Upcoming", val: u.upcoming, col: "#34D399" },
+    { label: "90+ days overdue", val: u.overdue90, col: "#E5383B" },
+    { label: "30-90 days overdue", val: u.overdue30, col: "#F2A900" },
+    { label: "Under 30 days overdue", val: u.overdueUnder30, col: "#F2A900" },
+    { label: "Upcoming", val: u.upcoming, col: "#2B9348" },
   ];
   const urgencyTotal = urgencyRows.reduce((s, r) => s + r.val, 0) || 1;
   const samplePct = ((kpis.samplesProvided / (kpis.totalLeads || 1)) * 100).toFixed(2);
@@ -190,7 +190,7 @@ export default function InboundView({ active, onLoading }) {
                 </div>
                 {statusList.map((s) => {
                   const pct = (s.count / funnelTotal) * 100;
-                  return <PBar key={s.name} label={s.name} right={pct.toFixed(1) + "%"} pct={pct} color={FUNNEL_COLORS[s.name.toLowerCase()] || "#5C6573"} />;
+                  return <PBar key={s.name} label={s.name} right={pct.toFixed(1) + "%"} pct={pct} color={FUNNEL_COLORS[s.name.toLowerCase()] || "#7B7894"} />;
                 })}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -200,7 +200,7 @@ export default function InboundView({ active, onLoading }) {
                 </div>
                 <div className="b2b-card">
                   <div className="b2b-card-title">Monthly conversion volume</div>
-                  <BarChart items={agg.monthlyVolume} valueKey="converted" color="#34D399" />
+                  <BarChart items={agg.monthlyVolume} valueKey="converted" color="#2B9348" />
                 </div>
               </div>
             </div>

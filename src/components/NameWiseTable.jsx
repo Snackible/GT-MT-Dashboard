@@ -126,8 +126,8 @@ export default function NameWiseTable({
                     {hasOrders && <td className="num">{r.orders}</td>}
                     <td className="num">{fmtINR(r.sales)}</td>
                     {hasOrders && <td className="num">{fmtINR(r.aov || 0)}</td>}
-                    {hasIdle && <td style={{ color: "#9AA4B2" }}>{r.last || "—"}</td>}
-                    {hasIdle && <td className="num" style={{ color: isOutlier(r) ? "#F87171" : undefined }}>{idleText(r.idle)}</td>}
+                    {hasIdle && <td style={{ color: "#5B5873" }}>{r.last || "—"}</td>}
+                    {hasIdle && <td className="num" style={{ color: isOutlier(r) ? "#E5383B" : undefined }}>{idleText(r.idle)}</td>}
                   </tr>
                 ))
               )}
