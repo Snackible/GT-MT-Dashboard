@@ -1,26 +1,30 @@
 /**
- * Active Orders + OMS/BD join for the "Sales Dashboard FY | 26-27" sheet.
+ * Active Orders + OMS/BD join for the "New Sales Dashboard FY 26-27 new" sheet.
  *
  *  - Active Orders: A Order No | B Order Type | C PO Date | D Order Date | E POC | F Client Name | G Gross Sales
- *  - OMS/BD:        A Order No | ... | I Billing & Delivery Address | J GST | ... | P Location / City
+ *  - OMS/BD:        A Order No | ... | I Billing & Delivery Address | J GST | ... | P Location / City (optional)
  *  - Order No is the primary key. Active Orders has the client and the billing amount only, so state and city
- *    (needed for the geography views) come from the OMS/BD row with the same Order No.
- *  - Order Type decides GT vs MT (CHANNEL_BY_TYPE below).
+ *    (needed for the geography views) come from the OMS/BD row with the same Order No. This sheet's OMS/BD has no
+ *    city column, so the city is taken from the address when column P is empty.
+ *  - Only the Order Types in CHANNEL_BY_TYPE are returned; every other type is dropped.
+ *
+ * Read-only: this file only opens the sheet and reads values. It never writes to any sheet.
  *
  * Returns rows in the layout src/lib/gt.js expects:
  *   [ref, date(YYYY-MM-DD), month(YYYY-MM), poc, client, sales, state, fy, orderType, channel, city]
  *
- * NOTE: written against the sheet as it looked on 5 Nov 2026 and not run inside Apps Script from here.
- * Test with testOrders_() before wiring it into doGet.
+ * NOTE: not run inside Apps Script from here. Test with testOrders() before wiring it into doGet.
  */
 
-var SALES_SHEET_ID = '1tn_pzuBoiPhjmCggTPL1edvEjTW4CHRAtx3yEQeRkrQ';
+// "New Sales Dashboard FY 26-27 new" (was "Sales Dashboard FY | 26-27": 1tn_pzuBoiPhjmCggTPL1edvEjTW4CHRAtx3yEQeRkrQ).
+var SALES_SHEET_ID = '1JROgqAImIyDHQOigpm9lc8lsW7t8T067YrakU8HExNg';
 
-// Order Type (Active Orders col B) -> channel. Anything not listed becomes OTHER and is hidden from the GT/MT views.
-// "Inst Order" and "Market Place Order" were not classified in the 4/11 meeting notes: change them here when decided.
+// Order Type (Active Orders col B, matched case-insensitively) -> channel. Only these types are used: Inst Order,
+// MT order, Exports and anything else are skipped. Both kinds show on the GT tab (GtView filters channel === 'GT');
+// the original Order Type stays in column 8 of each row.
 var CHANNEL_BY_TYPE = {
-  'GT Order': 'GT',
-  'MT Order': 'MT',
+  'gt order': 'GT',
+  'market place order': 'GT',
 };
 
 var INDIAN_STATES = [
@@ -39,7 +43,10 @@ function buildJoinedOrders_() {
   var byOrder = {};
   for (var i = 1; i < oms.length; i++) {
     var key = String(oms[i][0]).trim();
-    if (key && !byOrder[key]) byOrder[key] = { address: oms[i][8], city: String(oms[i][15] || '').trim() };
+    if (key && !byOrder[key]) {
+      var address = oms[i][8];
+      byOrder[key] = { address: address, city: String(oms[i][15] || '').trim() || cityFromAddress_(address) };
+    }
   }
 
   var rows = [];
@@ -47,9 +54,11 @@ function buildJoinedOrders_() {
     var a = active[r];
     var ref = String(a[0]).trim();
     if (!ref) continue;
+    var type = String(a[1]).replace(/\s+/g, ' ').trim();
+    var channel = CHANNEL_BY_TYPE[type.toLowerCase()];
+    if (!channel) continue; // only GT Order and Market Place Order are used
     var date = parseDmy_(a[3]) || parseDmy_(a[2]);
     var join = byOrder[ref] || { address: '', city: '' };
-    var type = String(a[1]).trim();
     rows.push([
       ref,
       date,
@@ -60,7 +69,7 @@ function buildJoinedOrders_() {
       stateFromAddress_(join.address) || 'Unknown',
       fyOf_(date),
       type,
-      CHANNEL_BY_TYPE[type] || 'OTHER',
+      channel,
       join.city,
     ]);
   }
@@ -101,7 +110,22 @@ function stateFromAddress_(address) {
   return '';
 }
 
-function testOrders_() {
+// "..., raja park, Jaipur, Rajasthan- 302004" -> "Jaipur": the comma-separated part just before the state.
+function cityFromAddress_(address) {
+  var parts = String(address || '').split(',').map(function (p) { return p.trim(); }).filter(String);
+  for (var i = parts.length - 1; i > 0; i--) {
+    var low = parts[i].toLowerCase();
+    for (var s = 0; s < INDIAN_STATES.length; s++) {
+      if (low.indexOf(INDIAN_STATES[s].toLowerCase()) !== -1) {
+        var city = parts[i - 1].replace(/[-\s]*\d{6}\s*$/, '').trim();
+        return /^\d+$/.test(city) ? '' : city;
+      }
+    }
+  }
+  return '';
+}
+
+function testOrders() {
   var rows = buildJoinedOrders_();
   Logger.log(rows.length + ' orders; first: ' + JSON.stringify(rows[0]));
   var unknown = rows.filter(function (r) { return r[6] === 'Unknown'; }).length;

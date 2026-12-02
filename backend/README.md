@@ -1,34 +1,60 @@
-# Backend (Google Apps Script) additions
+# Backend
 
-The dashboard reads everything from one Apps Script web app (`src/lib/api.js`). That script is **not** in this
-repo, so these files are paste-in additions for the 4/11 meeting changes. None of them were run in Apps Script
-from the session that wrote them: run the `test*_()` functions in the editor first.
+The dashboard reads the new sales sheets **directly from the Next.js server** (`server/sales.js`): it downloads the
+sheets' public CSV exports (sharing: Anyone with the link, Viewer) and runs the `.gs` files in this folder in Node.
+No Apps Script deployment or Google sign-in is needed, and the sheets are only ever read.
 
-| File | What it adds | Used by |
+| Action | Source |
+|---|---|
+| `gtData`, `skuData` | New Sales Dashboard FY 26-27 new (`1JROgq…`): Active Orders + OMS/BD, GT Order and Market Place Order only |
+| `rtvData` | Reliance RTV Data (`14bE0t…`), Sheet1 |
+| `mtData`, `inboundData` | existing backend (`APPS_SCRIPT_URL`) |
+
+Tab gids are listed in `server/sales.js`. If a tab is renamed or a sheet stops being link-shared, the API returns an error.
+Optionally, deploying these files as a standalone Apps Script web app and setting `SALES_SCRIPT_URL` makes the server use
+that instead (the sections below describe that route).
+
+
+The dashboard's Next.js server (`server/dataCache.js`) reads from two Apps Script web apps:
+
+| Web app | Serves | Config |
 |---|---|---|
-| `orders.gs` | Joins **Active Orders** to **OMS/BD** on Order No, adds state/city from the address, maps Order Type to GT/MT | GT geography, channel filter, city level |
-| `rtv.gs` | `rtvData` action: credit notes from the Reliance RTV Data sheet (AMOUNT = RTV value) | RTV tab |
-| `history.gs` | Nightly snapshot into an "FO History" sheet, plus `historyData` | FO historical record |
+| Existing dashboard backend (`AKfycbxGLv…`, not in this repo) | `mtData`, `inboundData` | `APPS_SCRIPT_URL` |
+| Script bound to the **New Sales Dashboard FY 26-27 new** sheet (the files in this folder) | `gtData`, `skuData`, `rtvData` | `SALES_SCRIPT_URL` |
 
-## Wire-up
+Until `SALES_SCRIPT_URL` is set, every action goes to the existing backend.
 
-1. Add the three `.gs` files to the Apps Script project.
-2. In the existing `doGet(e)` add the new actions:
+## Files to add to the sheet-bound script (Extensions → Apps Script in the new sales sheet)
 
-```js
-case 'rtvData':     return json_(rtvData_());
-case 'historyData': return json_(historyData_());
-```
+| File | What it does |
+|---|---|
+| `doGet.gs` | **Replaces** the existing `doGet`. With no `?action=` it returns exactly what the old one did (`{"Active Orders": [...]}`); with `?action=gtData|skuData|rtvData` it returns dashboard data |
+| `orders.gs` | GT tab: Active Orders + OMS/BD join; keeps only GT Order + Market Place Order |
+| `sku.gs` | SKU Geography tab: one row per SKU line, pinned to warehouse (PO number), city and state (pincode) |
+| `rtv.gs` | RTV tab: credit notes from the Reliance RTV Data sheet |
+| `cache.gs` | Gzipped CacheService cache for the three actions, rebuilt every 10 min by a trigger |
+| `history.gs` | Optional: nightly snapshot into an "FO History" sheet |
 
-3. Point the `gtData` action at the new sheet by returning `gtDataFromActiveOrders_()` (rows now have 11 columns:
-   `ref, date, month, poc, client, sales, state, fy, orderType, channel, city`). The first eight are unchanged, so the
-   old front end keeps working. Once `channel` is present the GT tab shows only `GT` orders.
-4. Redeploy the web app (new version). The deploying account needs access to the Sales Dashboard sheet **and** the
-   Reliance RTV Data sheet.
-5. Optional: run `installHistoryTrigger_()` once to start the nightly snapshot.
+The project's own functions (`generateSKUQuantityList`, `extractToNewTabWithDates`, `myFunction`) are untouched and
+have no name clashes with these files.
+
+## Steps
+
+1. Delete the old `doGet` function, then add the files above as new script files.
+2. Run `testOrders`, `testSku`, `testRtv` from the Run menu (authorise when asked). Expected on 27 Nov 2026 data:
+   about 4,034 orders and 20,830 SKU lines.
+3. Deploy → Manage deployments → edit the web-app deployment → Version: New version → Deploy (same URL; if there is
+   no web-app deployment yet, New deployment → Web app, execute as Me, access Anyone).
+4. Run `installCacheTrigger` once.
+5. Give the web-app URL to the Next.js server as `SALES_SCRIPT_URL` (or set it as the default in `server/dataCache.js`).
+
+All scripts only read sheets; none of them write to the sales sheets.
 
 ## Open decisions
 
-- `CHANNEL_BY_TYPE` in `orders.gs`: "Inst Order" and "Market Place Order" are not mapped yet, so they are tagged `OTHER`
-  and hidden from the GT/MT tabs.
-- MT still comes from the existing `mtData` action. For city-level MT, add a `city` field to each store object.
+- Only **GT Order** and **Market Place Order** are used (both shown on the GT tab). Inst Order, MT order and Exports
+  rows are skipped.
+- The new sheet's Active Orders currently stops at **Aug26-568 (18 Aug 2026)**; the dashboard shows whatever it holds.
+- GT Orders mostly say "Mentioned in mail" in OMS/BD Product Name, so they carry no SKU lines.
+- `sku.gs` `WAREHOUSE_GEO`: Blinkit warehouses with no address in the new sheet. Add a line when the SKU tab shows a
+  warehouse under Unknown.

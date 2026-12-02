@@ -3,10 +3,10 @@
  * RTV value = the AMOUNT column.
  *
  * The script runs as whoever deployed the web app, so that account (Aditi's) must be able to open the sheet.
- * Not run inside Apps Script from here: test with testRtv_() first.
+ * Not run inside Apps Script from here: test with testRtv() first.
  */
 
-var RTV_SHEET_ID = '1RsRbLYMj90O7vPdeN-ZXO5AcVbfQMn7NMnkqBbdCP50';
+var RTV_SHEET_ID = '14bE0teEbA9U8ZaAQGA8Z2OKxD9bKFG3WbK2G6K8tOMM'; // was 1RsRbLYMj90O7vPdeN-ZXO5AcVbfQMn7NMnkqBbdCP50
 
 function rtvData_() {
   var sheet = SpreadsheetApp.openById(RTV_SHEET_ID).getSheetByName('Sheet1');
@@ -43,7 +43,7 @@ function toIso_(v) {
   return iso ? iso[1] : '';
 }
 
-function testRtv_() {
+function testRtv() {
   var d = rtvData_();
   var total = d.rows.reduce(function (s, r) { return s + r.amount; }, 0);
   Logger.log(d.rows.length + ' credit notes, total ' + total);

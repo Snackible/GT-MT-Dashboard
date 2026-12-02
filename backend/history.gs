@@ -1,7 +1,7 @@
 /**
  * Historical record for the Founders Office (FO).
  * The dashboard sheets are overwritten as orders change, so this keeps one dated row per channel per day
- * in a separate "FO History" spreadsheet. Run installHistoryTrigger_() once to snapshot every night.
+ * in a separate "FO History" spreadsheet. Run installHistoryTrigger() once to snapshot every night.
  *
  * Interpretation of "Database for FO for historical relevance" from the 4/11 meeting: confirm it matches
  * what FO needs (extra columns, per-client history, a real database) before building on it.
@@ -43,7 +43,7 @@ function snapshotDaily() {
   });
 }
 
-function installHistoryTrigger_() {
+function installHistoryTrigger() {
   ScriptApp.newTrigger('snapshotDaily').timeBased().everyDays(1).atHour(23).inTimezone('Asia/Kolkata').create();
 }
 
