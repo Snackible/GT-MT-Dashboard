@@ -5,6 +5,7 @@ import GtView from "./views/GtView";
 import RtvView from "./views/RtvView";
 import InboundView from "./views/InboundView";
 import SkuView from "./views/SkuView";
+import InsightsView from "./views/InsightsView";
 
 const I = (d) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -14,6 +15,7 @@ const ICONS = {
   gt: I(<><path d="M3 17l5-6 4 3 8-9" /><path d="M15 5h5v5" /></>),
   sku: I(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>),
   rtv: I(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></>),
+  insights: I(<><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></>),
   inbound: I(<><path d="M4 4h16v12H8l-4 4V4z" /><path d="M8 9h8M8 12h5" /></>),
 };
 
@@ -21,6 +23,7 @@ const TABS = [
   { id: "mt", label: "Modern Trade", note: "Reliance & chains", hex: "#2B9348" },
   { id: "gt", label: "GT Sales", note: "Distributors & marketplace", hex: "#E8590C" },
   { id: "sku", label: "SKU Geography", note: "Warehouse, city, state", hex: "#0F8B8D" },
+  { id: "insights", label: "Insights", note: "Deep analysis", hex: "#6D4AFF" },
   { id: "rtv", label: "RTV", note: "Credit notes", hex: "#E5383B" },
   { id: "inbound", label: "Inbound Leads", note: "B2B enquiries", hex: "#C98A00" },
 ];
@@ -70,6 +73,7 @@ export default function App() {
         <div className="view" hidden={tab !== "mt"}><MtView onLoading={cbs.mt} /></div>
         <div className="view" hidden={tab !== "gt"}><GtView active={tab === "gt"} onLoading={cbs.gt} /></div>
         <div className="view" hidden={tab !== "sku"}><SkuView active={tab === "sku"} onLoading={cbs.sku} /></div>
+        <div className="view" hidden={tab !== "insights"}><InsightsView active={tab === "insights"} onLoading={cbs.insights} /></div>
         <div className="view" hidden={tab !== "rtv"}><RtvView active={tab === "rtv"} onLoading={cbs.rtv} /></div>
         <div className="view" hidden={tab !== "inbound"}><InboundView active={tab === "inbound"} onLoading={cbs.inbound} /></div>
       </main>
