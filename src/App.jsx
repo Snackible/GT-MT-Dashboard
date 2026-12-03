@@ -21,7 +21,7 @@ const ICONS = {
 
 const TABS = [
   { id: "mt", label: "Modern Trade", note: "Reliance & chains", hex: "#2B9348" },
-  { id: "gt", label: "GT Sales", note: "Distributors & marketplace", hex: "#E8590C" },
+  { id: "gt", label: "GT + MT Orders", note: "From the sales sheet", hex: "#E8590C" },
   { id: "sku", label: "SKU Geography", note: "Warehouse, city, state", hex: "#0F8B8D" },
   { id: "insights", label: "Insights", note: "Deep analysis", hex: "#6D4AFF" },
   { id: "rtv", label: "RTV", note: "Credit notes", hex: "#E5383B" },

@@ -1,4 +1,4 @@
-// Rows from the `skuData` backend action (backend/sku.gs): one per SKU line of a GT / Market Place order.
+// Rows from the `skuData` backend action (backend/sku.gs): one per SKU line of a GT / MT order.
 export const SKU = { ref: 0, date: 1, month: 2, type: 3, platform: 4, wh: 5, city: 6, state: 7, sku: 8, qty: 9 };
 
 export const fmtUnits = (v) => Math.round(v || 0).toLocaleString("en-IN");

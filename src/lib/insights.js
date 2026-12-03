@@ -17,7 +17,7 @@ const PLATFORMS = [[/scootsy/i, "Swiggy Instamart"], [/hands on trades/i, "Blink
   [/big ?basket|bbnow|innovative retail/i, "BigBasket"], [/rk world|amazon/i, "Amazon (RK World)"], [/first ?club/i, "FirstClub"], [/reliance/i, "Reliance"]];
 // Marketplace PO strings ("ZEPTO PRIVATE LIMITED P4933869") are one account; GT distributors stay as named.
 const accountOf = (client, type) => {
-  if (/^gt order$/i.test(type || "")) return client;
+  if (/^gt order$/i.test(type || "")) return client; // MT chains are grouped by retailer below
   const p = PLATFORMS.find(([re]) => re.test(client));
   return p ? p[1] : client;
 };
@@ -245,7 +245,7 @@ export function findings(o, s, rtv, fmt) {
       body: `${c.top[0].name} alone is ${c.top1.toFixed(0)}%. Just ${c.n80} of ${c.accounts} accounts make 80% of revenue, so a stock-out or listing change at one platform moves the total.` });
     const quiet = o.buckets[2].count + o.buckets[3].count;
     out.push({ tone: "warn", title: `${quiet} of ${o.points} ordering points have not reordered in 60+ days`,
-      body: `An ordering point is a platform warehouse or a GT distributor. Together they brought ${fmt(o.buckets[2].sales + o.buckets[3].sales)} before going quiet.${o.atRisk[0] ? ` Biggest: ${o.atRisk[0].name}, ${o.atRisk[0].recency} days since its last order.` : ""}` });
+      body: `An ordering point is a GT or MT client. Together they brought ${fmt(o.buckets[2].sales + o.buckets[3].sales)} before going quiet.${o.atRisk[0] ? ` Biggest: ${o.atRisk[0].name}, ${o.atRisk[0].recency} days since its last order.` : ""}` });
     out.push({ tone: o.repeatRate < 40 ? "warn" : "info", title: `${(100 - o.repeatRate).toFixed(0)}% of ordering points have ordered only once`,
       body: `${fmt(o.oneTimeValue)} came from single orders. Getting the second order from these is the cheapest growth available.` });
     const L = o.months[o.months.length - 1], P = o.months[o.months.length - 2];
@@ -265,7 +265,7 @@ export function findings(o, s, rtv, fmt) {
     if (up) out.push({ tone: up.change > 0 ? "good" : "warn", title: `${up.name} is the strongest state (${up.change >= 0 ? "+" : ""}${up.change.toFixed(0)}% per day)`,
       body: `Last two months against the two before, per day.${down && down !== up ? ` ${down.name} is weakest at ${down.change.toFixed(0)}%.` : ""}` });
     if (o.unknownShare > 15) out.push({ tone: "warn", title: `${o.unknownShare.toFixed(0)}% of sales have no state`,
-      body: "The OMS/BD row has no delivery address for these orders (mostly Blinkit). State and city views understate those regions until the address is filled in." });
+      body: "The OMS/BD row has no delivery address for these orders. State and city views understate those regions until the address is filled in." });
   }
   if (s) {
     out.push({ tone: s.topSkuShare > 40 ? "warn" : "info", title: `${s.skus[0].name} is ${s.topSkuShare.toFixed(0)}% of all units`,

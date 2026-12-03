@@ -225,7 +225,7 @@ export default function GtView({ active, onLoading }) {
       <div className="shell">
         <div className="section-head">
           <div>
-            <h2>General Trade · Sales Pipeline</h2>
+            <h2>GT + MT Orders · Sales Pipeline</h2>
             <p>FY 25–26 + FY 26–27 YTD</p>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

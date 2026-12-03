@@ -20,11 +20,11 @@
 var SALES_SHEET_ID = '1JROgqAImIyDHQOigpm9lc8lsW7t8T067YrakU8HExNg';
 
 // Order Type (Active Orders col B, matched case-insensitively) -> channel. Only these types are used: Inst Order,
-// MT order, Exports and anything else are skipped. Both kinds show on the GT tab (GtView filters channel === 'GT');
+// Market Place Order, Exports and anything else are skipped. Both kinds show on the GT tab (GtView filters channel === 'GT');
 // the original Order Type stays in column 8 of each row.
 var CHANNEL_BY_TYPE = {
   'gt order': 'GT',
-  'market place order': 'GT',
+  'mt order': 'GT',
 };
 
 var INDIAN_STATES = [
@@ -59,7 +59,7 @@ function buildJoinedOrders_() {
     if (!ref) continue;
     var type = String(a[1]).replace(/\s+/g, ' ').trim();
     var channel = CHANNEL_BY_TYPE[type.toLowerCase()];
-    if (!channel) continue; // only GT Order and Market Place Order are used
+    if (!channel) continue; // only GT Order and MT order are used
     var date = fixDate_(ref, parseDmy_(a[3]) || parseDmy_(a[2]));
     var join = byOrder[ref + '|' + normClient_(a[5])] || byOrder[ref] || { address: '', city: '' };
     rows.push([

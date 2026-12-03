@@ -49,7 +49,7 @@ export default function InsightsView({ active, onLoading }) {
         <div className="section-head">
           <div>
             <h2>Insights · What the data says</h2>
-            <p>{o ? `Computed live from ${o.orderCount.toLocaleString("en-IN")} orders${s ? ` and ${s.units ? fmtUnits(s.units) : 0} units` : ""}. Data runs to ${o.asOf}.` : "GT Orders + Market Place Orders, SKU lines and RTV."}</p>
+            <p>{o ? `Computed live from ${o.orderCount.toLocaleString("en-IN")} orders${s ? ` and ${s.units ? fmtUnits(s.units) : 0} units` : ""}. Data runs to ${o.asOf}.` : "GT and MT orders, SKU lines and RTV."}</p>
           </div>
         </div>
 
@@ -111,7 +111,7 @@ export default function InsightsView({ active, onLoading }) {
             <div className="grid ins-grid">
               <Panel title="Who the revenue depends on" note={`${o.concentration.accounts} accounts · top 3 = ${o.concentration.top3.toFixed(0)}%`}>
                 {o.concentration.top.map((c) => <Bar key={c.name} label={c.name} sub={`${c.points} ordering ${c.points === 1 ? "point" : "points"}`} value={c.sales} max={o.concentration.top[0].sales} text={`${fmtINR(c.sales)} · ${((c.sales / o.total) * 100).toFixed(1)}%`} />)}
-                <p className="ins-foot">Each marketplace is one account; GT distributors are listed by name.</p>
+                <p className="ins-foot">Accounts are listed by client name.</p>
               </Panel>
               <Panel title="How recently ordering points ordered" note={`as of ${o.asOf}`}>
                 {o.buckets.map((b, i) => <Bar key={b.label} label={b.label} sub={`${b.count} points`} value={b.sales} max={Math.max(...o.buckets.map((x) => x.sales), 1)} text={fmtINR(b.sales)} color={["var(--green)", "var(--amber)", "var(--lime)", "var(--red)"][i]} />)}
