@@ -12,7 +12,7 @@ const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
 /**
  * SKU Geography: units of each SKU pinned to state, city and warehouse.
- * Source: `skuData` (backend/sku.gs), GT Orders + Market Place Orders from the new sales sheet.
+ * Source: `skuData` (backend/sku.gs), GT and MT orders from the sales sheets.
  */
 export default function SkuView({ active, onLoading }) {
   const { data, loading, started } = useLazyApi("skuData", active);
@@ -60,7 +60,7 @@ export default function SkuView({ active, onLoading }) {
         <div className="section-head">
           <div>
             <h2>SKU Geography · Warehouse / City / State</h2>
-            <p>Units per SKU from GT Orders and Market Place Orders (New Sales Dashboard FY 26-27)</p>
+            <p>Units per SKU from GT and MT orders in the sales sheets</p>
           </div>
         </div>
 

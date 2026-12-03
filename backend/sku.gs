@@ -1,5 +1,5 @@
 /**
- * skuData action: one row per SKU line of every GT Order / Market Place Order, pinned to warehouse, city and state.
+ * skuData action: one row per SKU line of every GT Order / MT order, pinned to warehouse, city and state.
  *
  * Source: the same sheet as orders.gs (SALES_SHEET_ID, "New Sales Dashboard FY 26-27 new").
  *  - Active Orders: A Order No | B Order Type | C PO Date | D Order Date | E POC | F Client Name (holds the PO no.)
@@ -160,7 +160,7 @@ function skuData_() {
     var client = String(a[5]).replace(/\s+/g, ' ').trim();
     var address = String(o[8] || '').replace(/\s+/g, ' ').trim();
     if (/^#N\/A$/i.test(address)) address = '';
-    var platform = type.toLowerCase() === 'gt order' ? 'GT Distributor' : platformOf_(client);
+    var platform = type.toLowerCase() === 'gt order' ? 'GT Distributor' : 'Modern Trade';
     var geo = geoOf_(address);
     var wh = warehouseOf_(platform, client, address, geo);
     if (geo.city && CODED_PLATFORMS[platform]) {
@@ -217,7 +217,7 @@ function warehouseOf_(platform, client, address, geo) {
   if (platform === 'Blinkit' && (m = /(\d+)\d{8}\s*$/.exec(client))) return 'Blinkit ' + m[1];
   if (platform === 'Flipkart Minutes' && (m = /([A-Z]{3})WN\d+/.exec(client.toUpperCase()))) return 'Flipkart ' + m[1];
   if (platform === 'Amazon (RK World)' && (m = /\b([A-Z]{3}\d)\b/.exec(address))) return 'Amazon ' + m[1];
-  if (platform === 'GT Distributor') return client;
+  if (platform === 'GT Distributor' || platform === 'Modern Trade') return client;
   return platform + ' ' + (geo.pin || geo.city || 'unknown');
 }
 
