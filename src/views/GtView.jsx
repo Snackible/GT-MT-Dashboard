@@ -274,7 +274,7 @@ export default function GtView({ active, onLoading }) {
           </div>
         )}
 
-        <div className="grid row4" style={{ gridTemplateColumns: "repeat(5,1fr)" }}>
+        <div className="grid row4 kpi5">
           <Kpi title="Total Sales" meta="combined" value={ready ? fmtINR(k.totalSales) : dash} sub={ready && sub(`${k.ordersWithSales} orders with value`)} />
           <Kpi title="Orders" meta="total" value={ready ? k.totalOrders.toLocaleString() : dash} sub={ready && sub(`${k.ordersWithSales} with sales data`)} />
           <Kpi title="Unique Clients" meta="all-time" value={ready ? k.uniqueClients : dash} sub={ready && sub(`${k.repeatClients} repeat`)} />
