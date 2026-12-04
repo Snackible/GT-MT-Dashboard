@@ -144,6 +144,12 @@ export function buildMt(all, months) {
     zoneStoreCount,
     zoneStates,
     zoneTopStores,
+    // Every month, whatever period is selected, so the KPI cards can compare with the months before it.
+    trend: [...new Set(all.map((r) => r.month))].sort().map((month) => ({
+      month,
+      rows: group(all.filter((r) => r.month === month), (r) => r.store, (r) => ({ store: r.store }))
+        .map((s) => ({ store: s.store, zone: info.get(s.store).zone, sales: s.sales })),
+    })),
     coverage: {
       months: [...new Set(all.map((r) => r.month))].sort(),
       stores: info.size,
