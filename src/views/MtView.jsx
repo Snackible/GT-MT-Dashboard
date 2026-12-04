@@ -21,12 +21,7 @@ const PERIOD_OPTIONS = {
     { label: "Q1 Jul–Sep 26", value: "2026-07,2026-08,2026-09" },
     { label: "Q2 Oct–Dec 26", value: "2026-10,2026-11,2026-12" },
   ],
-  monthly: ["2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07"].map((m) => ({
-    label: monthLabel(m),
-    value: m,
-  })),
 };
-const STORE_MONTHS = PERIOD_OPTIONS.monthly.map((o) => o.value);
 const ZONE_ORDER = ["WEST", "NORTH", "EAST", "SOUTH"];
 const CAT_COLORS = ["#0F8B8D", "#6D4AFF", "#D6246E", "#E8590C", "#F2A900", "#2B9348", "#8E8BA6"];
 
@@ -211,6 +206,11 @@ export default function MtView({ onLoading }) {
   const [storeMonth, setStoreMonth] = useState("ALL");
   const [trendIdx, setTrendIdx] = useState(0);
   const { data, loading } = useMtData(months);
+  // Months and counts come from the file itself, so new months show up without a code change.
+  const coverage = data?.coverage;
+  const allMonths = coverage?.months || [];
+  const monthOptions = allMonths.map((m) => ({ label: monthLabel(m), value: m }));
+  const options = periodType === "monthly" ? monthOptions : PERIOD_OPTIONS[periodType] || [];
   useEffect(() => onLoading?.(loading), [loading, onLoading]);
 
   // Store ranking for a single month comes from its own fetch, independent of the main period.
@@ -227,7 +227,7 @@ export default function MtView({ onLoading }) {
 
   const onPeriodType = (type) => {
     setPeriodType(type);
-    setMonths(type === "all" ? "ALL" : PERIOD_OPTIONS[type][0].value);
+    setMonths(type === "all" ? "ALL" : (type === "monthly" ? monthOptions : PERIOD_OPTIONS[type])[0]?.value || "ALL");
   };
 
   const view = useMemo(() => {
@@ -261,7 +261,7 @@ export default function MtView({ onLoading }) {
         <div className="section-head">
           <div>
             <h2>Modern Trade · Reliance Signature</h2>
-            <p>FY 25–26 + FY 26–27 YTD · 85 stores · 4 zones · 21 states</p>
+            <p>{coverage ? `${monthLabel(allMonths[0])} to ${monthLabel(allMonths[allMonths.length - 1])} · ${coverage.stores} stores · ${coverage.zones} zones · ${coverage.states} states` : "Loading sales…"}</p>
           </div>
           <div className="filter-row">
             <Field label="Period">
@@ -275,7 +275,7 @@ export default function MtView({ onLoading }) {
             {periodType !== "all" && (
               <Field label={periodType === "yearly" ? "Year" : periodType === "quarterly" ? "Quarter" : "Month"}>
                 <select className="fchip fselect" style={{ minWidth: 150 }} value={months} onChange={(e) => setMonths(e.target.value)}>
-                  {PERIOD_OPTIONS[periodType].map((o) => (
+                  {options.map((o) => (
                     <option key={o.value} value={o.value}>{o.label}</option>
                   ))}
                 </select>
@@ -380,7 +380,7 @@ export default function MtView({ onLoading }) {
 
         <div className="grid row2b">
           <div className="card">
-            <div className="card-head"><span className="card-title">Top SKUs · by value</span><span className="card-meta">13-mo cumulative</span></div>
+            <div className="card-head"><span className="card-title">Top SKUs · by value</span><span className="card-meta">{monthly.length}-mo cumulative</span></div>
             <div className="skulist">
               {view?.skus.slice(0, 8).map((s, i) => (
                 <div key={s.name} className="skurow">
@@ -397,7 +397,7 @@ export default function MtView({ onLoading }) {
               <span className="card-title">Top Stores · by value</span>
               <select className="fchip fselect-sm" value={storeMonth} onChange={(e) => setStoreMonth(e.target.value)}>
                 <option value="ALL">All months</option>
-                <MonthOptions months={STORE_MONTHS} label={monthLabel} />
+                <MonthOptions months={allMonths} label={monthLabel} />
               </select>
             </div>
             {monthData === "loading" ? (

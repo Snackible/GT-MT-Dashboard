@@ -8,8 +8,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { salesData } from "./sales.js";
+import { relianceData } from "./reliance.js";
 
-// Existing dashboard backend: Modern Trade, Inbound (and everything else unless routed below).
+// Existing dashboard backend: Inbound (and everything else unless routed below).
 const APPS_SCRIPT_URL =
   process.env.APPS_SCRIPT_URL ||
   "https://script.google.com/macros/s/AKfycbxGLvZw0ICbRcE9IuOWpuDRN-2LVx_dFW7hMd5K3Yg-VZQ8s4Xc3W85tFiHy9HZmmly/exec";
@@ -21,11 +22,13 @@ const SALES_ACTIONS = new Set(["gtData", "skuData", "rtvData"]);
 
 const urlFor = (action) => (SALES_SCRIPT_URL && SALES_ACTIONS.has(action) ? SALES_SCRIPT_URL : APPS_SCRIPT_URL);
 
-const ACTIONS = new Set(["mtData", "gtData", "skuData", "rtvData", "inboundData", "historyData"]);
+const ACTIONS = new Set(["mtData", "gtData", "skuData", "rtvData", "inboundData", "historyData", "sohData"]);
+// Computed from the "Snackible - Sales and SOH" file (server/reliance.js).
+const RELIANCE_ACTIONS = new Set(["mtData", "sohData"]);
 const PARAMS = new Set(["months"]);
 const FRESH_MS = Number(process.env.DATA_FRESH_SECONDS || 300) * 1000; // serve without refreshing for 5 min
 const MAX_STALE_MS = 24 * 3600 * 1000; // older than this: wait for a refetch instead of serving it
-const PREWARM = ["gtData", "skuData", "mtData", "rtvData", "inboundData"];
+const PREWARM = ["gtData", "skuData", "mtData", "rtvData", "inboundData", "sohData"];
 
 // Local testing only: when DATA_FIXTURES_DIR is set and holds <action>.json, that file is served instead.
 const FIXTURES = process.env.DATA_FIXTURES_DIR;
@@ -47,6 +50,7 @@ async function fetchUpstream(action, params) {
   }
   // gtData / skuData / rtvData: computed here from the public sheet exports unless a SALES_SCRIPT_URL web app is set.
   if (SALES_ACTIONS.has(action) && !SALES_SCRIPT_URL) return salesData(action);
+  if (RELIANCE_ACTIONS.has(action)) return relianceData(action, params);
   const qs = new URLSearchParams({ action, ...Object.fromEntries(Object.entries(params).filter(([k]) => PARAMS.has(k))) });
   const res = await fetch(`${urlFor(action)}?${qs}`, { redirect: "follow", cache: "no-store" });
   const body = await res.text();
