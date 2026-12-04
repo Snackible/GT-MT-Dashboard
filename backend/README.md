@@ -8,7 +8,8 @@ No Apps Script deployment or Google sign-in is needed, and the sheets are only e
 |---|---|
 | `gtData`, `skuData` | Two sheets merged by Order No: **Sales Dashboard FY \| 26-27** (`1tn_pz…`, wins on overlap) and **New Sales Dashboard FY 26-27 new** (`1JROgq…`, adds only Order Nos the first lacks). Active Orders + OMS/BD, GT Order and MT order only. The merge lives in `server/sales.js` (`mergePreferFirst`); a standalone Apps Script would read only one sheet |
 | `rtvData` | Reliance RTV Data (`14bE0t…`), Sheet1 |
-| `mtData`, `inboundData` | existing backend (`APPS_SCRIPT_URL`) |
+| `mtData`, `sohData` | **Snackible - Sales and SOH** (`.xlsx` on Drive, `1H5TV…`): the `FY yy-yy` tabs and the `SOH` tab, read by `server/reliance.js`. It must stay link-shared; override the file with `RELIANCE_FILE_ID`. Replaces the old backend for Modern Trade |
+| `inboundData` | existing backend (`APPS_SCRIPT_URL`) |
 
 Tab gids are listed in `server/sales.js`. If a tab is renamed or a sheet stops being link-shared, the API returns an error.
 Optionally, deploying these files as a standalone Apps Script web app and setting `SALES_SCRIPT_URL` makes the server use

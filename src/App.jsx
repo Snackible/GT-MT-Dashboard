@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Spinner } from "./components/ui";
 import MtView from "./views/MtView";
+import SohView from "./views/SohView";
 import GtView from "./views/GtView";
 import RtvView from "./views/RtvView";
 import InboundView from "./views/InboundView";
@@ -16,11 +17,13 @@ const ICONS = {
   sku: I(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>),
   rtv: I(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></>),
   insights: I(<><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></>),
+  soh: I(<><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z" /><path d="M3 8l9 5 9-5M12 13v8" /></>),
   inbound: I(<><path d="M4 4h16v12H8l-4 4V4z" /><path d="M8 9h8M8 12h5" /></>),
 };
 
 const TABS = [
   { id: "mt", label: "Modern Trade", note: "Reliance & chains", hex: "#2B9348" },
+  { id: "soh", label: "Stock on Hand", note: "Reliance stores", hex: "#6D8B0F" },
   { id: "gt", label: "GT + MT Orders", note: "From the sales sheet", hex: "#E8590C" },
   { id: "sku", label: "SKU Geography", note: "Warehouse, city, state", hex: "#0F8B8D" },
   { id: "insights", label: "Insights", note: "Deep analysis", hex: "#6D4AFF" },
@@ -71,6 +74,7 @@ export default function App() {
       <main className="main">
         {/* All views stay mounted so filters and loaded data survive tab switches. */}
         <div className="view" hidden={tab !== "mt"}><MtView onLoading={cbs.mt} /></div>
+        <div className="view" hidden={tab !== "soh"}><SohView active={tab === "soh"} onLoading={cbs.soh} /></div>
         <div className="view" hidden={tab !== "gt"}><GtView active={tab === "gt"} onLoading={cbs.gt} /></div>
         <div className="view" hidden={tab !== "sku"}><SkuView active={tab === "sku"} onLoading={cbs.sku} /></div>
         <div className="view" hidden={tab !== "insights"}><InsightsView active={tab === "insights"} onLoading={cbs.insights} /></div>
