@@ -7,6 +7,7 @@ import { Field, MonthOptions, Spinner } from "../components/ui";
 import NameWiseTable from "../components/NameWiseTable";
 import GeoDrill from "../components/GeoDrill";
 import { monthsBetween } from "../lib/dates";
+import { mtKpis } from "../lib/mtKpis";
 
 const PERIOD_OPTIONS = {
   yearly: [
@@ -39,6 +40,29 @@ function mergeSkus(topSkus) {
     } else map.set(key, { name: key, sales: s.sales, qty: s.qty });
   });
   return [...map.values()].sort((a, b) => b.sales - a.sales);
+}
+
+// Change against the earlier period named in `note`. `neutral` = neither direction is good or bad.
+function Change({ value, unit = "", digits = 1, note, neutral }) {
+  return (
+    <div className="kpi-sub">
+      {value != null && (
+        <span className={neutral ? "delta" : `delta ${value >= 0 ? "up" : "dn"}`}>{(value > 0 ? "+" : "") + value.toFixed(digits) + unit}</span>
+      )}{" "}
+      {note}
+    </div>
+  );
+}
+
+function Spark({ values, color }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values, 1);
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * 200},${34 - (Math.max(0, v) / max) * 30}`).join(" ");
+  return (
+    <svg className="spark" viewBox="0 0 200 36" preserveAspectRatio="none">
+      <polyline points={points} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 function useMtData(months) {
@@ -248,6 +272,9 @@ export default function MtView({ onLoading }) {
     };
   }, [data, zone, monthData]);
 
+  // The share card follows the zone filter; with all zones it shows the biggest one.
+  const shareZone = zone !== "ALL" ? zone : data?.kpis.topZoneName || "WEST";
+  const k = useMemo(() => (data?.trend ? mtKpis(data.trend, months, zone, shareZone) : null), [data, months, zone, shareZone]);
   const monthly = data?.monthly || [];
   const maxZone = data ? Math.max(...ZONE_ORDER.map((z) => data.zones[z]?.sales || 0)) : 1;
   const trendStores = data?.topStores || [];
@@ -295,34 +322,29 @@ export default function MtView({ onLoading }) {
 
         <div className="grid row4">
           <div className="card">
-            <div className="card-head"><span className="card-title">Net Sales</span><span className="card-meta">FY total</span></div>
+            <div className="card-head"><span className="card-title">Net Sales</span><span className="card-meta">{k?.period}</span></div>
             <div className="kpi-val num">{loading ? <Spinner size={22} /> : view ? fmtINR(view.sales) : "-"}</div>
-            <div className="kpi-sub"><span className="delta up">+23.4%</span> vs prior period</div>
-            <svg className="spark" viewBox="0 0 200 36" preserveAspectRatio="none">
-              <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0F8B8D" stopOpacity=".4" /><stop offset="1" stopColor="#0F8B8D" stopOpacity="0" /></linearGradient></defs>
-              <path d="M0,30 L20,28 L40,12 L60,18 L80,20 L100,16 L120,22 L140,28 L160,14 L180,10 L200,16 L200,36 L0,36 Z" fill="url(#g1)" />
-              <path d="M0,30 L20,28 L40,12 L60,18 L80,20 L100,16 L120,22 L140,28 L160,14 L180,10 L200,16" fill="none" stroke="#0F8B8D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            {k && <Change value={k.salesChange} unit="%" note={k.versus} />}
+            {k && <Spark values={k.salesSeries} color="#0F8B8D" />}
           </div>
           <div className="card">
-            <div className="card-head"><span className="card-title">Active Stores</span><span className="card-meta">target 100</span></div>
+            <div className="card-head"><span className="card-title">Active Stores</span><span className="card-meta">sold in period</span></div>
             <div className="kpi-val num">{view ? view.stores : "-"}</div>
-            <div className="kpi-sub"><span className="delta up">+12</span> this quarter</div>
-            <div className="bar-fill"><div style={{ width: "85%" }} /></div>
+            {k && <Change value={k.storeChange} digits={0} note={k.versus} />}
+            {view && <div className="bar-fill"><div style={{ width: `${Math.min(100, (view.stores / (coverage?.stores || 1)) * 100)}%` }} /></div>}
+            {coverage && <div className="muted" style={{ marginTop: 6 }}>of {coverage.stores} stores in the file</div>}
           </div>
           <div className="card">
-            <div className="card-head"><span className="card-title">Avg Velocity / Store</span><span className="card-meta">monthly</span></div>
-            <div className="kpi-val num">{view ? (view.stores > 0 ? "₹" + Math.round(view.sales / view.stores).toLocaleString("en-IN") : "—") : "-"}</div>
-            <div className="kpi-sub"><span className="delta up">+4.1%</span> 3-mo trend</div>
-            <svg className="spark" viewBox="0 0 200 36" preserveAspectRatio="none">
-              <path d="M0,26 L25,24 L50,22 L75,18 L100,20 L125,16 L150,18 L175,14 L200,12" fill="none" stroke="#6D4AFF" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
+            <div className="card-head"><span className="card-title">Avg Velocity / Store</span><span className="card-meta">per active month</span></div>
+            <div className="kpi-val num">{k ? "₹" + Math.round(k.velocity).toLocaleString("en-IN") : "-"}</div>
+            {k && <Change value={k.velocityChange} unit="%" note={k.versus} />}
+            {k && <Spark values={k.velocitySeries} color="#6D4AFF" />}
           </div>
           <div className="card">
-            <div className="card-head"><span className="card-title">West Zone Share</span><span className="card-meta">concentration</span></div>
+            <div className="card-head"><span className="card-title">{cap(shareZone)} Zone Share</span><span className="card-meta">of all-zone sales</span></div>
             <div className="kpi-val num">{view ? view.zonePct + "%" : "-"}</div>
-            <div className="kpi-sub"><span className="delta dn">+3.1 pp</span> concentration risk</div>
-            <div className="bar-fill"><div style={{ width: "62%", background: "linear-gradient(90deg,#D6246E,#F2A900)" }} /></div>
+            {k && <Change value={k.shareChange} unit=" pp" note={k.versus} neutral />}
+            {view && <div className="bar-fill"><div style={{ width: `${view.zonePct}%`, background: "linear-gradient(90deg,#D6246E,#F2A900)" }} /></div>}
           </div>
         </div>
 
